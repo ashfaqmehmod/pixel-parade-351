@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { appendLead } from "@/lib/leads.functions";
+import { sendLead } from "@/lib/leads.functions";
 import {
   Menu,
   X,
@@ -505,7 +505,7 @@ const schema = z.object({
 });
 
 function Contact() {
-  const appendLeadFn = useServerFn(appendLead);
+  const sendLeadFn = useServerFn(sendLead);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -521,28 +521,21 @@ function Contact() {
     }
     setErrors({});
     setSending(true);
-    const sheets = await appendLeadFn({ data: r.data });
-    // Fire-and-forget email copy; never blocks the form result.
-    void fetch(`https://formsubmit.co/ajax/${brand.email}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        ...r.data,
-        _subject: `New consultation request — ${r.data.practice}`,
-        _replyto: r.data.email,
-        _template: "table",
-      }),
-      keepalive: true,
-      signal: AbortSignal.timeout(10000),
-    }).catch(() => {});
-    if (sheets.ok) {
-      setSent(true);
-      toast.success("Thanks! We'll be in touch within one business day.");
-    } else {
-      console.error("Lead could not be saved to Google Sheets", sheets.error);
+    try {
+      const result = await sendLeadFn({ data: r.data });
+      if (result.ok) {
+        setSent(true);
+        toast.success("Thanks! We'll be in touch within one business day.");
+      } else {
+        console.error("Lead email could not be sent via Resend", result.error);
+        toast.error(`Sorry, your message couldn't be sent. Please email ${brand.email} directly.`);
+      }
+    } catch (err) {
+      console.error("Lead email request failed", err);
       toast.error(`Sorry, your message couldn't be sent. Please email ${brand.email} directly.`);
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   };
   const field =
     "w-full rounded-2xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";

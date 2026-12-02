@@ -5,7 +5,7 @@ Marketing website for **Bill Arena**, a team of remote medical virtual assistant
 ## Features
 
 - Single-page site: services, benefits, process, tools, team, FAQ and contact.
-- Contact form validated client-side and delivered by email via FormSubmit.
+- Contact form validated client-side and delivered by email via Resend (set `RESEND_API_KEY`).
 - All editable content (services, tools, team, FAQs, contact details) lives in `src/data/site.ts`.
 
 ## Development

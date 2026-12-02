@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Contact form leads go through `src/lib/leads.functions.ts` (createServerFn) which appends a row to the user's Google Sheets spreadsheet "Bill Arena Leads" via the connector gateway; the FormSubmit email copy is fire-and-forget and must never block the form's success state. Why: the email endpoint is slow/unreliable, the sheet save is the source of truth.
+- Contact form leads go through `src/lib/leads.functions.ts` (createServerFn `sendLead`), which emails the lead via the Resend API using the `RESEND_API_KEY` env var (optional `LEAD_TO_EMAIL`, `LEAD_FROM_EMAIL`). The form shows success only when Resend accepts the email. FormSubmit and the Google Sheets connector were removed on purpose; do not re-add them.
